@@ -2008,7 +2008,7 @@ function updateTemplateInfo() {
   document.getElementById('template-info').style.display = 'block';
   document.getElementById('up-step2').style.display = 'block';
   if (tKey === 'combined') {
-    document.getElementById('tinfo-cols').textContent = 'One row per patient visit. Required: mrn (hospital card number, or the patient's MHOP key number MK-0001 if there is no card), dob, entry_date. mhop_id may be blank: the patient is then found by MRN + date of birth, or REGISTERED automatically if sex, stage and enrolment_date are filled (you confirm before anyone is registered). Results from: '
+    document.getElementById('tinfo-cols').textContent = 'One row per patient visit. Required: mrn (hospital card number, or the patient\'s MHOP key number MK-0001 if there is no card), dob, entry_date. mhop_id may be blank: the patient is then found by MRN + date of birth, or REGISTERED automatically if sex, stage and enrolment_date are filled (you confirm before anyone is registered). Results from: '
       + COMBINED_ORDER.map(k => UPLOAD_TEMPLATES[k].label).join(', ')
       + ' are saved in the right section; empty sections are skipped.';
     return;
@@ -2606,4 +2606,4 @@ async function doDownload() {
 }
 </script>
 </body>
-</html>
+</html>
