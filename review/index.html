@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DGH Met_HOPE</title>
@@ -548,13 +549,14 @@ nav.qmain{background:transparent;border-bottom:0}
     <h3>Register your interest</h3>
     <p style="color:var(--mute)">A member of the Met_HOPE team will reply within five working days. You can also email us at <a href="mailto:methope.dgh@gmail.com">methope.dgh@gmail.com</a>.</p>
     <form id="enq" novalidate>
-      <div><label for="fn">First name</label><input id="fn" autocomplete="given-name"></div>
-      <div><label for="ln">Last name</label><input id="ln" autocomplete="family-name"></div>
-      <div><label for="em">Email address</label><input id="em" type="email" autocomplete="email"></div>
-      <div><label for="org">Organisation</label><input id="org" autocomplete="organization"></div>
+      <div><label for="fn">First name</label><input id="fn" autocomplete="given-name" maxlength="80"></div>
+      <div><label for="ln">Last name</label><input id="ln" autocomplete="family-name" maxlength="80"></div>
+      <div><label for="em">Email address</label><input id="em" type="email" autocomplete="email" maxlength="120"></div>
+      <div><label for="org">Organisation</label><input id="org" autocomplete="organization" maxlength="150"></div>
       <div class="full"><label for="ty">Nature of enquiry</label>
         <select id="ty"><option value="">Please select</option><option>Research collaboration</option><option>Funding or grant opportunity</option><option>Clinical or training partnership</option><option>Individual expertise or volunteering</option><option>Met_HOPE updates</option><option>Patient referral</option><option>Other</option></select></div>
-      <div class="full"><label for="msg">Brief message</label><textarea id="msg" rows="4"></textarea></div>
+      <div class="full"><label for="msg">Brief message</label><textarea id="msg" rows="4" maxlength="2000"></textarea></div>
+      <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><label for="hp_web">Leave this field empty</label><input id="hp_web" name="website_url" tabindex="-1" autocomplete="off"></div>
       <div class="full"><button class="cta" id="sb" type="submit">Send enquiry</button><span id="fmsg" role="status"></span></div>
     </form>
   </div>
@@ -722,19 +724,23 @@ const f=document.getElementById('enq'),fm=document.getElementById('fmsg'),sb=doc
 let db=null;
 try{if(window.supabase)db=window.supabase.createClient('https://plwpcmnfhrlfcjbvpovf.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsd3BjbW5maHJsZmNqYnZwb3ZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1Mjk3MDksImV4cCI6MjA5MjEwNTcwOX0.Qd78t7bPGP7eWV5XI_a2EPd8T4XbEWHwrWQKGBrE4Cs')}catch(e){db=null}
 const v=id=>document.getElementById(id).value.trim();
+const pageLoadedAt=Date.now();let lastSentAt=0;
 f.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(v('hp_web')||(Date.now()-pageLoadedAt)<4000){fm.textContent='Thank you, your enquiry has been received. We will reply within five working days.';return}
+  if(Date.now()-lastSentAt<60000){fm.textContent='Thank you. Please wait a minute before sending another enquiry.';return}
   if((!v('fn')&&!v('em'))||!v('msg')){fm.textContent='Please add your name or email and a brief message.';return}
+  if(v('em')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('em'))){fm.textContent='Please check your email address.';return}
   sb.disabled=true;fm.textContent='Sending…';
   let ok=false;
   let saved=false,mailed=false;
   try{if(db){const r=await db.from('website_enquiries').insert({first_name:v('fn')||null,last_name:v('ln')||null,email:v('em')||null,organisation:v('org')||null,enquiry_type:v('ty')||null,message:v('msg'),submission_language:'en',user_agent:navigator.userAgent});saved=!r.error}}catch(err){saved=false}
   try{const nm=[v('fn'),v('ln')].filter(Boolean).join(' ')||'Website visitor';
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-      body:JSON.stringify({access_key:'d140ee04-931b-4db8-a8e9-8291fa8f1986',subject:'Met_HOPE website enquiry: '+(v('ty')||'General'),from_name:'Met_HOPE website',
+      body:JSON.stringify({access_key:'d140ee04-931b-4db8-a8e9-8291fa8f1986',botcheck:'',subject:'Met_HOPE website enquiry: '+(v('ty')||'General'),from_name:'Met_HOPE website',
         name:nm,email:v('em')||undefined,replyto:v('em')||undefined,organisation:v('org')||'',enquiry_type:v('ty')||'',message:v('msg')})});
     const j=await r.json();mailed=!!j.success}catch(err){mailed=false}
-  ok=saved||mailed;
+  ok=saved||mailed;if(ok)lastSentAt=Date.now();
   sb.disabled=false;
   if(ok){fm.textContent='Thank you, your enquiry has been received. We will reply within five working days.';f.reset()}
   else{fm.textContent='Sorry, your enquiry could not be sent just now. Please email us at methope.dgh@gmail.com.'}
